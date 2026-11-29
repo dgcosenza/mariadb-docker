@@ -41,7 +41,7 @@ Hardened, multi-arch, rootless **MariaDB 11.8 LTS** and **MariaDB 12.3 LTS** con
 ## Current Versions
 
 <!-- versions:start -->
-_Last verified build: **2026-11-28** (UTC) — multi-arch (`linux/amd64`, `linux/arm64`), Cosign OIDC signed, SPDX & CycloneDX SBOM attested, SLSA Build L3 provenance._
+_Last verified build: **2026-11-29** (UTC) — multi-arch (`linux/amd64`, `linux/arm64`), Cosign OIDC signed, SPDX & CycloneDX SBOM attested, SLSA Build L3 provenance._
 
 | Track | Upstream Version | Base OS | Step-down Helper | Uncompressed Size | Fixable findings of any severity (Trivy + Grype SBOM) |
 | --- | --- | --- | --- | --- | --- |
@@ -49,8 +49,8 @@ _Last verified build: **2026-11-28** (UTC) — multi-arch (`linux/amd64`, `linux
 | `12.3` (LTS) | `12.3.4` | Debian `13.8` | `gosu 1.20` (Go `1.27.4`) | `amd64: 130.5 MB, arm64: 460.6 MB` | **0** (18 unfixed) |
 
 **Published multi-arch digests (identical on Docker Hub & GHCR):**
-- **MariaDB `11.8` (`11.8.10`):** `dgcosenza/mariadb@sha256:fd0339233400d457518b551e84cca6685c71988679896f37ac64a5687f00fa51` / `ghcr.io/dgcosenza/mariadb@sha256:fd0339233400d457518b551e84cca6685c71988679896f37ac64a5687f00fa51`
-- **MariaDB `12.3` (`12.3.4`):** `dgcosenza/mariadb@sha256:46ff6853bedc588e6c0946b134533cce0178e12160d4efb80163be2157430963` / `ghcr.io/dgcosenza/mariadb@sha256:46ff6853bedc588e6c0946b134533cce0178e12160d4efb80163be2157430963`
+- **MariaDB `11.8` (`11.8.10`):** `dgcosenza/mariadb@sha256:ae247183a3106171d9b51b02a32ab4fa60ed1d31376894a5c93897d2fab16d55` / `ghcr.io/dgcosenza/mariadb@sha256:ae247183a3106171d9b51b02a32ab4fa60ed1d31376894a5c93897d2fab16d55`
+- **MariaDB `12.3` (`12.3.4`):** `dgcosenza/mariadb@sha256:818323d18541674ca9246fbc1602c1a2605ea0739799f72107443a0162d18fde` / `ghcr.io/dgcosenza/mariadb@sha256:818323d18541674ca9246fbc1602c1a2605ea0739799f72107443a0162d18fde`
 <!-- versions:end -->
 
 ---
