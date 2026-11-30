@@ -38,7 +38,8 @@ def update_readme(readme_path: Path, versions: dict) -> None:
         dig = t.get("digest") or ""
         ghcr = t.get("ghcr_digest") or ""
         if dig:
-            digest_rows.append(f"- **MariaDB `{major}` (`{t['version']}`):** `{dig}` / `{ghcr}`")
+            gl = ghcr.replace("ghcr.io/dgcosenza/", "registry.gitlab.com/dgcosenza/containers/") if ghcr else ""
+            digest_rows.append(f"- **MariaDB `{major}` (`{t['version']}`):** `{dig}` / `{ghcr}` / `{gl}`")
         elif ghcr:
             digest_rows.append(f"- **MariaDB `{major}` (`{t['version']}`):** `{ghcr}`")
 
@@ -51,7 +52,7 @@ def update_readme(readme_path: Path, versions: dict) -> None:
             "| --- | --- | --- | --- | --- | --- |",
             *rows,
             "",
-            "**Published multi-arch digests (identical on Docker Hub & GHCR):**",
+            "**Published multi-arch digests (identical on Docker Hub, GHCR & GitLab):**",
             *digest_rows,
             end_marker,
         ]
