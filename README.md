@@ -23,7 +23,7 @@
 [![Last Commit](https://img.shields.io/github/last-commit/dgcosenza/mariadb-docker?logo=github)](https://github.com/dgcosenza/mariadb-docker/commits/main)
 [![Docker Pulls](https://img.shields.io/docker/pulls/dgcosenza/mariadb?logo=docker&logoColor=white)](https://hub.docker.com/r/dgcosenza/mariadb)
 [![Docker Image Size](https://img.shields.io/docker/image-size/dgcosenza/mariadb/12.3?logo=docker&logoColor=white)](https://hub.docker.com/r/dgcosenza/mariadb)
-[![Registries: Docker Hub + GHCR](https://img.shields.io/badge/registries-Docker%20Hub%20%2B%20GHCR-2496ED?logo=docker&logoColor=white)](https://github.com/dgcosenza/mariadb-docker/pkgs/container/mariadb)
+[![Registries: Docker Hub + GHCR + GitLab](https://img.shields.io/badge/registries-Docker%20Hub%20%2B%20GHCR%20%2B%20GitLab-2496ED?logo=docker&logoColor=white)](https://github.com/dgcosenza/mariadb-docker/pkgs/container/mariadb)
 [![Packaging License: MIT](https://img.shields.io/badge/packaging-MIT-blue?logo=opensourceinitiative&logoColor=white)](https://github.com/dgcosenza/mariadb-docker/blob/main/LICENSE)
 [![Upstream License](https://img.shields.io/badge/upstream-GPL--2.0--only-green?logo=opensourceinitiative&logoColor=white)](https://github.com/MariaDB/server/blob/main/COPYING)
 [![GitHub Issues](https://img.shields.io/github/issues/dgcosenza/mariadb-docker?logo=github)](https://github.com/dgcosenza/mariadb-docker/issues)
@@ -33,6 +33,7 @@ Hardened, multi-arch, rootless **MariaDB 11.8 LTS** and **MariaDB 12.3 LTS** con
 
 - **Docker Hub:** [`dgcosenza/mariadb`](https://hub.docker.com/r/dgcosenza/mariadb)
 - **GitHub Container Registry (GHCR):** [`ghcr.io/dgcosenza/mariadb`](https://github.com/dgcosenza/mariadb-docker/pkgs/container/mariadb) (identical signed multi-arch digests)
+- **GitLab Container Registry:** [`registry.gitlab.com/dgcosenza/containers/mariadb`](https://gitlab.com/dgcosenza/containers/container_registry) (identical signed digest)
 - **Source Repository:** [`dgcosenza/mariadb-docker`](https://github.com/dgcosenza/mariadb-docker)
 - **Upstream Application:** [`MariaDB/server`](https://github.com/MariaDB/server) (`GPL-2.0-only`)
 
@@ -48,9 +49,9 @@ _Last verified build: **2026-11-30** (UTC) — multi-arch (`linux/amd64`, `linux
 | `11.8` (LTS) | `11.8.10` | Debian `13.8` | `gosu 1.20` (Go `1.27.4`) | `amd64: 129.0 MB, arm64: 455.8 MB` | **0** (18 unfixed) |
 | `12.3` (LTS) | `12.3.4` | Debian `13.8` | `gosu 1.20` (Go `1.27.4`) | `amd64: 130.5 MB, arm64: 460.6 MB` | **0** (18 unfixed) |
 
-**Published multi-arch digests (identical on Docker Hub & GHCR):**
-- **MariaDB `11.8` (`11.8.10`):** `dgcosenza/mariadb@sha256:2f9bca0ea4d8bf245b7e78a545a9fb315706c310f4abbd3adde884464a2eaf4e` / `ghcr.io/dgcosenza/mariadb@sha256:2f9bca0ea4d8bf245b7e78a545a9fb315706c310f4abbd3adde884464a2eaf4e`
-- **MariaDB `12.3` (`12.3.4`):** `dgcosenza/mariadb@sha256:f0edbd7aa48d0d92aa588a18e7004e98f046b5a5c9f941afc705d5dd1561f96c` / `ghcr.io/dgcosenza/mariadb@sha256:f0edbd7aa48d0d92aa588a18e7004e98f046b5a5c9f941afc705d5dd1561f96c`
+**Published multi-arch digests (identical on Docker Hub, GHCR & GitLab):**
+- **MariaDB `11.8` (`11.8.10`):** `dgcosenza/mariadb@sha256:2f9bca0ea4d8bf245b7e78a545a9fb315706c310f4abbd3adde884464a2eaf4e` / `ghcr.io/dgcosenza/mariadb@sha256:2f9bca0ea4d8bf245b7e78a545a9fb315706c310f4abbd3adde884464a2eaf4e` / `registry.gitlab.com/dgcosenza/containers/mariadb@sha256:2f9bca0ea4d8bf245b7e78a545a9fb315706c310f4abbd3adde884464a2eaf4e`
+- **MariaDB `12.3` (`12.3.4`):** `dgcosenza/mariadb@sha256:f0edbd7aa48d0d92aa588a18e7004e98f046b5a5c9f941afc705d5dd1561f96c` / `ghcr.io/dgcosenza/mariadb@sha256:f0edbd7aa48d0d92aa588a18e7004e98f046b5a5c9f941afc705d5dd1561f96c` / `registry.gitlab.com/dgcosenza/containers/mariadb@sha256:f0edbd7aa48d0d92aa588a18e7004e98f046b5a5c9f941afc705d5dd1561f96c`
 <!-- versions:end -->
 
 ---
