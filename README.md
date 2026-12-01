@@ -33,7 +33,7 @@ Hardened, multi-arch, rootless **MariaDB 11.8 LTS** and **MariaDB 12.3 LTS** con
 
 - **Docker Hub:** [`dgcosenza/mariadb`](https://hub.docker.com/r/dgcosenza/mariadb)
 - **GitHub Container Registry (GHCR):** [`ghcr.io/dgcosenza/mariadb`](https://github.com/dgcosenza/mariadb-docker/pkgs/container/mariadb) (identical signed multi-arch digests)
-- **GitLab Container Registry:** [`registry.gitlab.com/dgcosenza/containers/mariadb`](https://gitlab.com/dgcosenza/containers/container_registry) (identical signed digest)
+- **GitLab Container Registry:** [`registry.gitlab.com/dgcosenza/containers/mariadb`](https://gitlab.com/dgcosenza/containers/container_registry/13089874) (identical signed digest)
 - **Source Repository:** [`dgcosenza/mariadb-docker`](https://github.com/dgcosenza/mariadb-docker)
 - **Upstream Application:** [`MariaDB/server`](https://github.com/MariaDB/server) (`GPL-2.0-only`)
 
@@ -58,7 +58,7 @@ _Last verified build: **2026-11-30** (UTC) — multi-arch (`linux/amd64`, `linux
 
 ## Supported Tags & Tag Policy
 
-Identical multi-arch OCI digests are published to **Docker Hub** (`dgcosenza/mariadb`) and **GHCR** (`ghcr.io/dgcosenza/mariadb`), accompanied by an automated signed [GitHub Release](https://github.com/dgcosenza/mariadb-docker/releases):
+Identical multi-arch OCI digests are published to **Docker Hub** (`dgcosenza/mariadb`), **GHCR** (`ghcr.io/dgcosenza/mariadb`), and **GitLab Container Registry** (`registry.gitlab.com/dgcosenza/containers/mariadb`), accompanied by an automated signed [GitHub Release](https://github.com/dgcosenza/mariadb-docker/releases):
 
 | Tag Pattern | Track | Policy | Notes |
 | --- | --- | --- | --- |
@@ -73,6 +73,8 @@ Identical multi-arch OCI digests are published to **Docker Hub** (`dgcosenza/mar
 image: dgcosenza/mariadb:11.8@sha256:<digest>
 # or via GitHub Container Registry (identical digest):
 image: ghcr.io/dgcosenza/mariadb:12.3@sha256:<digest>
+# or via GitLab Container Registry (identical digest):
+image: registry.gitlab.com/dgcosenza/containers/mariadb:12.3@sha256:<digest>
 ```
 
 ---
@@ -197,7 +199,7 @@ healthcheck.sh --connect --innodb_initialized
 
 ## Supply-Chain Verification
 
-Every published digest (multi-arch index and per-architecture manifests for both `11.8` and `12.3`) on both Docker Hub and GHCR is keyless-signed with **Sigstore Cosign** (GitHub OIDC), attested with **SPDX** and **CycloneDX** SBOMs, and backed by **SLSA Build L3** provenance (`actions/attest-build-provenance`).
+Every published digest (multi-arch index and per-architecture manifests for both `11.8` and `12.3`) across Docker Hub, GHCR, and GitLab Container Registry is keyless-signed with **Sigstore Cosign** (GitHub OIDC), attested with **SPDX** and **CycloneDX** SBOMs, and backed by **SLSA Build L3** provenance (`actions/attest-build-provenance`).
 
 ### Verify image signature with Cosign
 
@@ -212,6 +214,12 @@ cosign verify \
   --certificate-identity-regexp="^https://github\.com/dgcosenza/mariadb-docker/\.github/workflows/daily\.yml@refs/heads/main$" \
   --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
   dgcosenza/mariadb:11.8
+
+# Or against GitLab Container Registry (identical digest):
+cosign verify \
+  --certificate-identity-regexp="^https://github\.com/dgcosenza/mariadb-docker/\.github/workflows/daily\.yml@refs/heads/main$" \
+  --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
+  registry.gitlab.com/dgcosenza/containers/mariadb:11.8
 ```
 
 ### Verify SPDX / CycloneDX SBOM attestations
@@ -267,7 +275,7 @@ docker buildx build --platform linux/amd64 --load \
 1. **Preflight & upstream check:** Runs public-content checks, **Hadolint**, and **Gitleaks**; queries the authenticated GitHub API (`MariaDB/server`, `tianon/gosu`), `archive.mariadb.org`, `go.dev`, and Docker Hub for digest-pinned base images, emitting `upstream-changes-11.8.md` and `upstream-changes-12.3.md`.
 2. **Multi-arch no-cache rebuild:** Rebuilds both `11.8` and `12.3` natively on `linux/amd64` and `linux/arm64` runners with `--no-cache` on schedule, running `apt-get upgrade` and compiling `gosu` from source with the latest patched Go release.
 3. **Smoke, Dive & vulnerability gates:** Runs [`tests/smoke.sh`](https://github.com/dgcosenza/mariadb-docker/blob/main/tests/smoke.sh) natively on all 4 matrix targets, enforces the **Dive** efficiency gate (`>= 95%`, `<= 5%` wasted), generates **Syft** SPDX + CycloneDX SBOMs per arch, and gates publication on **0 fixable findings of any severity** in both **Trivy** and **Grype** (scanning the SPDX SBOM).
-4. **Dual-registry publish & supply-chain signing:** Assembles multi-arch OCI manifest indexes for both `11.8` and `12.3` on **GHCR** (`ghcr.io/dgcosenza/mariadb`) and mirrors identical digests to **Docker Hub** (`dgcosenza/mariadb`); signs every digest and attaches SPDX/CycloneDX SBOM attestations via **Cosign** keyless OIDC; emits **SLSA Build L3** provenance for both series; and publishes a signed **GitHub Release** with checksums and SBOMs.
+4. **Multi-registry publish & supply-chain signing:** Assembles multi-arch OCI manifest indexes for both `11.8` and `12.3` on **GHCR** (`ghcr.io/dgcosenza/mariadb`) and mirrors identical digests to **Docker Hub** and **GitLab Container Registry** (`dgcosenza/mariadb`); signs every digest and attaches SPDX/CycloneDX SBOM attestations via **Cosign** keyless OIDC; emits **SLSA Build L3** provenance for both series; and publishes a signed **GitHub Release** with checksums and SBOMs.
 5. **Automated documentation sync:** Commits updated `versions.json`, the README `Current Versions` block, and a dated `CHANGELOG.md` entry via `github-actions[bot]` (`[skip ci]`, validated by `public-check.sh`), then syncs the Docker Hub overview and short description.
 6. **Failure alerting:** Opens or updates a single GitHub issue labeled `ci-failure` on any `main` or scheduled failure, and auto-closes it on the next green run.
 
