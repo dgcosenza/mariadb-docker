@@ -37,7 +37,7 @@ RUN set -eux; \
     go test ./...
 
 # ---- Stage 2: Runtime image ----
-FROM ${DEBIAN_BASE} AS runtime
+FROM ${DEBIAN_BASE} AS runtime-root
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -50,23 +50,6 @@ ARG IMAGE_CREATED
 ARG IMAGE_REVISION
 ARG IMAGE_SOURCE
 ARG DEBIAN_FRONTEND=noninteractive
-
-LABEL org.opencontainers.image.title="MariaDB on Debian 13 (trixie)" \
-      org.opencontainers.image.description="Hardened MariaDB container image on Debian 13 (trixie-slim) from the official MariaDB APT repository, maintained by Daniel G. Cosenza from FNX Labs." \
-      org.opencontainers.image.version="${MARIADB_VERSION}" \
-      org.opencontainers.image.revision="${IMAGE_REVISION}" \
-      org.opencontainers.image.created="${IMAGE_CREATED}" \
-      org.opencontainers.image.url="https://hub.docker.com/r/dgcosenza/mariadb" \
-      org.opencontainers.image.source="${IMAGE_SOURCE}" \
-      org.opencontainers.image.documentation="${IMAGE_SOURCE}#readme" \
-      org.opencontainers.image.vendor="Daniel G. Cosenza from FNX Labs" \
-      org.opencontainers.image.authors="Daniel G. Cosenza from FNX Labs" \
-      org.opencontainers.image.licenses="GPL-2.0-only AND MIT" \
-      org.opencontainers.image.base.name="debian:trixie-slim" \
-      io.github.dgcosenza.mariadb.major="${MARIADB_MAJOR}" \
-      io.github.dgcosenza.mariadb.version="${MARIADB_VERSION}" \
-      io.github.dgcosenza.mariadb.gosu="${GOSU_VERSION}" \
-      io.github.dgcosenza.mariadb.go="${GO_VERSION}"
 
 # Install freshly compiled gosu (zero Go stdlib CVEs)
 COPY --from=gosu-builder --chmod=0755 /out/gosu /usr/local/bin/gosu
@@ -156,6 +139,23 @@ RUN set -eux; \
 COPY --chmod=0755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 COPY --chmod=0755 healthcheck.sh /usr/local/bin/healthcheck.sh
 
+# ---- Final stage: flattened rootfs (zero base-upgrade waste in Dive) ----
+FROM scratch AS runtime
+
+ARG MARIADB_MAJOR
+ARG MARIADB_VERSION
+ARG GOSU_VERSION
+ARG GO_VERSION
+ARG GPG_KEYS
+ARG IMAGE_CREATED
+ARG IMAGE_REVISION
+ARG IMAGE_SOURCE
+
+# hadolint ignore=DL3067
+COPY --from=runtime-root / /
+
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
 ENV LANG=C.UTF-8 \
     GOSU_VERSION="${GOSU_VERSION}" \
     MARIADB_UPSTREAM_VERSION="${MARIADB_VERSION}" \
@@ -172,3 +172,20 @@ CMD ["mariadbd"]
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
     CMD ["healthcheck.sh", "--connect", "--innodb_initialized"]
+
+LABEL org.opencontainers.image.title="MariaDB on Debian 13 (trixie)" \
+      org.opencontainers.image.description="Hardened MariaDB container image on Debian 13 (trixie-slim) from the official MariaDB APT repository, maintained by Daniel G. Cosenza from FNX Labs." \
+      org.opencontainers.image.version="${MARIADB_VERSION}" \
+      org.opencontainers.image.revision="${IMAGE_REVISION}" \
+      org.opencontainers.image.created="${IMAGE_CREATED}" \
+      org.opencontainers.image.url="https://hub.docker.com/r/dgcosenza/mariadb" \
+      org.opencontainers.image.source="${IMAGE_SOURCE}" \
+      org.opencontainers.image.documentation="${IMAGE_SOURCE}#readme" \
+      org.opencontainers.image.vendor="Daniel G. Cosenza from FNX Labs" \
+      org.opencontainers.image.authors="Daniel G. Cosenza from FNX Labs" \
+      org.opencontainers.image.licenses="GPL-2.0-only AND MIT" \
+      org.opencontainers.image.base.name="debian:trixie-slim" \
+      io.github.dgcosenza.mariadb.major="${MARIADB_MAJOR}" \
+      io.github.dgcosenza.mariadb.version="${MARIADB_VERSION}" \
+      io.github.dgcosenza.mariadb.gosu="${GOSU_VERSION}" \
+      io.github.dgcosenza.mariadb.go="${GO_VERSION}"
