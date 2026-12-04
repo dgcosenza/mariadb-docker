@@ -175,7 +175,7 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
 
 LABEL org.opencontainers.image.title="MariaDB on Debian 13 (trixie)" \
       org.opencontainers.image.description="Hardened MariaDB container image on Debian 13 (trixie-slim) from the official MariaDB APT repository, maintained by Daniel G. Cosenza from FNX Labs." \
-      org.opencontainers.image.version="${MARIADB_VERSION}" \
+      org.opencontainers.image.version="${MARIADB_UPSTREAM_VERSION}" \
       org.opencontainers.image.revision="${IMAGE_REVISION}" \
       org.opencontainers.image.created="${IMAGE_CREATED}" \
       org.opencontainers.image.url="https://hub.docker.com/r/dgcosenza/mariadb" \
@@ -186,6 +186,6 @@ LABEL org.opencontainers.image.title="MariaDB on Debian 13 (trixie)" \
       org.opencontainers.image.licenses="GPL-2.0-only AND MIT" \
       org.opencontainers.image.base.name="debian:trixie-slim" \
       io.github.dgcosenza.mariadb.major="${MARIADB_MAJOR}" \
-      io.github.dgcosenza.mariadb.version="${MARIADB_VERSION}" \
+      io.github.dgcosenza.mariadb.version="${MARIADB_UPSTREAM_VERSION}" \
       io.github.dgcosenza.mariadb.gosu="${GOSU_VERSION}" \
       io.github.dgcosenza.mariadb.go="${GO_VERSION}"
