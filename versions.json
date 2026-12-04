@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-03",
+  "last_updated": "2026-12-04",
   "debian_version": "13.8",
   "base_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
   "go_version": "1.27.4",
@@ -13,21 +13,19 @@
   "tracks": {
     "11.8": {
       "version": "11.8.10",
-      "digest": "dgcosenza/mariadb@sha256:cde6756ae8ce168a0d0ead8536587a0ba9650156b125100aace99a9db431ce7c",
-      "ghcr_digest": "ghcr.io/dgcosenza/mariadb@sha256:cde6756ae8ce168a0d0ead8536587a0ba9650156b125100aace99a9db431ce7c",
+      "digest": "dgcosenza/mariadb@sha256:414651bb943fc144f752f4495e1ecc2d4318853ed97d2d8906ef62afe6198a57",
+      "ghcr_digest": "ghcr.io/dgcosenza/mariadb@sha256:414651bb943fc144f752f4495e1ecc2d4318853ed97d2d8906ef62afe6198a57",
       "sizes_mb": {
-        "amd64": "129.0",
-        "arm64": "455.8"
+        "amd64": "128.5",
+        "arm64": "450.8"
       },
       "trivy_fixable_critical_high": 0,
       "grype_fixable_critical_high": 0,
       "unfixed_cves": [
         "CVE-2025-69720",
-        "CVE-2026-107494",
         "CVE-2026-119373",
         "CVE-2026-119374",
         "CVE-2026-119379",
-        "CVE-2026-124709",
         "CVE-2026-16742",
         "CVE-2026-24882",
         "CVE-2026-40467",
@@ -44,21 +42,19 @@
     },
     "12.3": {
       "version": "12.3.4",
-      "digest": "dgcosenza/mariadb@sha256:46bc68ce0d880efc1955c609cbb47ca1eeca5a2e9d0adffb4ac19e445e3443c1",
-      "ghcr_digest": "ghcr.io/dgcosenza/mariadb@sha256:46bc68ce0d880efc1955c609cbb47ca1eeca5a2e9d0adffb4ac19e445e3443c1",
+      "digest": "dgcosenza/mariadb@sha256:81dab3fb378aa4a7d53f135f3bcfe76decab112904ef13f9b7807086b9487c32",
+      "ghcr_digest": "ghcr.io/dgcosenza/mariadb@sha256:81dab3fb378aa4a7d53f135f3bcfe76decab112904ef13f9b7807086b9487c32",
       "sizes_mb": {
-        "amd64": "130.5",
-        "arm64": "460.6"
+        "amd64": "129.9",
+        "arm64": "455.7"
       },
       "trivy_fixable_critical_high": 0,
       "grype_fixable_critical_high": 0,
       "unfixed_cves": [
         "CVE-2025-69720",
-        "CVE-2026-107494",
         "CVE-2026-119373",
         "CVE-2026-119374",
         "CVE-2026-119379",
-        "CVE-2026-124709",
         "CVE-2026-16742",
         "CVE-2026-24882",
         "CVE-2026-40467",

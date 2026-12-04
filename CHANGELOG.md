@@ -10,6 +10,17 @@ Maintained by **Daniel G. Cosenza from FNX Labs**.
 
 <!-- changelog:auto -->
 
+## [2026-12-04]
+
+### Automated Daily Build
+- MariaDB 11.8 rebuilt at `11.8.10` on Debian `13.8` (multi-arch `amd64`/`arm64`, `dgcosenza/mariadb@sha256:414651bb943fc144f752f4495e1ecc2d4318853ed97d2d8906ef62afe6198a57`)
+- MariaDB 12.3 rebuilt at `12.3.4` on Debian `13.8` (multi-arch `amd64`/`arm64`, `dgcosenza/mariadb@sha256:81dab3fb378aa4a7d53f135f3bcfe76decab112904ef13f9b7807086b9487c32`)
+
+### Security
+- CVEs resolved since previous scan: `CVE-2026-107494`, `CVE-2026-124709`.
+
+---
+
 ## [2026-12-03]
 
 ### Automated Daily Build
