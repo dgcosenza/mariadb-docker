@@ -420,6 +420,35 @@ jobs:
             IMAGE_REVISION=${{ github.sha }}
             IMAGE_SOURCE=https://github.com/${{ github.repository }}
 
+      - name: Verify pushed GHCR digest matches scanned image (${{ matrix.major }} / ${{ matrix.arch }})
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          MAJOR: ${{ matrix.major }}
+          ARCH: ${{ matrix.arch }}
+          DIGEST: ${{ steps.push_digest.outputs.digest }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          IMG="${IMAGE_NAME}:ci-candidate-${MAJOR}-${ARCH}"
+          SCANNED_ID="$(docker image inspect --format='{{.Id}}' "$IMG")"
+          SCANNED_LAYERS="$(docker image inspect --format='{{json .RootFS.Layers}}' "$IMG" | jq -c '.')"
+          MANIFEST="$(docker buildx imagetools inspect --raw "ghcr.io/${IMAGE_NAME}@${DIGEST}")"
+          PUSHED_CONFIG="$(printf '%s' "$MANIFEST" | jq -r '.config.digest // empty')"
+          test -n "$PUSHED_CONFIG"
+          GHCR_BEARER="$(curl -fsSL -u "${GHCR_USER}:${GHCR_TOKEN}" "https://ghcr.io/token?service=ghcr.io&scope=repository:${IMAGE_NAME}:pull" | jq -r '.token')"
+          PUSHED_LAYERS="$(curl -fsSL -H "Authorization: Bearer ${GHCR_BEARER}" "https://ghcr.io/v2/${IMAGE_NAME}/blobs/${PUSHED_CONFIG}" | jq -c '.rootfs.diff_ids')"
+          echo "Scanned local image ID: ${SCANNED_ID}"
+          echo "Pushed config digest:   ${PUSHED_CONFIG}"
+          echo "Scanned RootFS diffIDs: ${SCANNED_LAYERS}"
+          echo "Pushed  RootFS diffIDs: ${PUSHED_LAYERS}"
+          if [ -z "$SCANNED_LAYERS" ] || [ "$SCANNED_LAYERS" = "null" ] || [ "$SCANNED_LAYERS" != "$PUSHED_LAYERS" ]; then
+            echo "ERROR: Pushed GHCR rootfs layers differ from the scanned local image!" >&2
+            exit 1
+          fi
+          echo "==> Cryptographic parity verified: pushed GHCR manifest ${DIGEST} matches scanned RootFS diff_ids."
+
       - name: Record per-track per-arch metadata
         shell: bash
         env:
@@ -526,7 +555,7 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Assemble 11.8 & 12.3 multi-arch indexes on GHCR and mirror identical digests to Docker Hub
+      - name: Stage 11.8 & 12.3 multi-arch indexes by commit tag on GHCR and Docker Hub (pre-signing)
         id: index
         shell: bash
         env:
@@ -538,48 +567,32 @@ jobs:
           set -euo pipefail
           SHA_SHORT="${GITHUB_SHA::7}"
 
-          # MariaDB 11.8 LTS
+          # MariaDB 11.8 LTS (stage by commit tag only)
           D118_AMD64="$(jq -r '.digest' .ci-in/arch-artifacts-11.8-amd64/arch-meta-11.8-amd64.json)"
           D118_ARM64="$(jq -r '.digest' .ci-in/arch-artifacts-11.8-arm64/arch-meta-11.8-arm64.json)"
           docker buildx imagetools create \
-            -t "ghcr.io/${IMAGE_NAME}:11.8" \
-            -t "ghcr.io/${IMAGE_NAME}:latest-11.8" \
-            -t "ghcr.io/${IMAGE_NAME}:${V118}" \
-            -t "ghcr.io/${IMAGE_NAME}:${V118}-${BDATE}" \
             -t "ghcr.io/${IMAGE_NAME}:11.8-sha-${SHA_SHORT}" \
             "ghcr.io/${IMAGE_NAME}@${D118_AMD64}" \
             "ghcr.io/${IMAGE_NAME}@${D118_ARM64}"
-          IDX_118="$(crane digest "ghcr.io/${IMAGE_NAME}:11.8")"
+          IDX_118="$(crane digest "ghcr.io/${IMAGE_NAME}:11.8-sha-${SHA_SHORT}")"
 
-          # MariaDB 12.3 LTS (also :latest and :sha-<short>)
+          # MariaDB 12.3 LTS (stage by commit tags only)
           D123_AMD64="$(jq -r '.digest' .ci-in/arch-artifacts-12.3-amd64/arch-meta-12.3-amd64.json)"
           D123_ARM64="$(jq -r '.digest' .ci-in/arch-artifacts-12.3-arm64/arch-meta-12.3-arm64.json)"
           docker buildx imagetools create \
-            -t "ghcr.io/${IMAGE_NAME}:latest" \
-            -t "ghcr.io/${IMAGE_NAME}:12.3" \
-            -t "ghcr.io/${IMAGE_NAME}:latest-12.3" \
-            -t "ghcr.io/${IMAGE_NAME}:${V123}" \
-            -t "ghcr.io/${IMAGE_NAME}:${V123}-${BDATE}" \
             -t "ghcr.io/${IMAGE_NAME}:12.3-sha-${SHA_SHORT}" \
             -t "ghcr.io/${IMAGE_NAME}:sha-${SHA_SHORT}" \
             "ghcr.io/${IMAGE_NAME}@${D123_AMD64}" \
             "ghcr.io/${IMAGE_NAME}@${D123_ARM64}"
-          IDX_123="$(crane digest "ghcr.io/${IMAGE_NAME}:12.3")"
+          IDX_123="$(crane digest "ghcr.io/${IMAGE_NAME}:12.3-sha-${SHA_SHORT}")"
 
           if [ "$HUB_ENABLED" = "true" ]; then
-            crane copy "ghcr.io/${IMAGE_NAME}@${IDX_118}" "index.docker.io/${IMAGE_NAME}:11.8"
-            for tag in "latest-11.8" "${V118}" "${V118}-${BDATE}" "11.8-sha-${SHA_SHORT}"; do
-              crane tag "index.docker.io/${IMAGE_NAME}@${IDX_118}" "${tag}"
-            done
-            HUB_118="$(crane digest "index.docker.io/${IMAGE_NAME}:11.8")"
-            test "${HUB_118}" = "${IDX_118}"
+            crane copy "ghcr.io/${IMAGE_NAME}@${IDX_118}" "index.docker.io/${IMAGE_NAME}:11.8-sha-${SHA_SHORT}"
+            test "$(crane digest "index.docker.io/${IMAGE_NAME}:11.8-sha-${SHA_SHORT}")" = "${IDX_118}"
 
-            crane copy "ghcr.io/${IMAGE_NAME}@${IDX_123}" "index.docker.io/${IMAGE_NAME}:12.3"
-            for tag in "latest" "latest-12.3" "${V123}" "${V123}-${BDATE}" "12.3-sha-${SHA_SHORT}" "sha-${SHA_SHORT}"; do
-              crane tag "index.docker.io/${IMAGE_NAME}@${IDX_123}" "${tag}"
-            done
-            HUB_123="$(crane digest "index.docker.io/${IMAGE_NAME}:12.3")"
-            test "${HUB_123}" = "${IDX_123}"
+            crane copy "ghcr.io/${IMAGE_NAME}@${IDX_123}" "index.docker.io/${IMAGE_NAME}:12.3-sha-${SHA_SHORT}"
+            crane tag "index.docker.io/${IMAGE_NAME}@${IDX_123}" "sha-${SHA_SHORT}"
+            test "$(crane digest "index.docker.io/${IMAGE_NAME}:12.3-sha-${SHA_SHORT}")" = "${IDX_123}"
           fi
 
           {
@@ -604,6 +617,15 @@ jobs:
           HUB_ENABLED: ${{ steps.hub_auth.outputs.enabled }}
         run: |
           set -euo pipefail
+          cosign_retry() {
+            local _a
+            for _a in 1 2 3; do
+              "$@" && return 0
+              echo "cosign attempt ${_a} failed; retrying in 5s..." >&2
+              sleep 5
+            done
+            return 1
+          }
           REGISTRIES=("ghcr.io/${IMAGE_NAME}")
           if [ "$HUB_ENABLED" = "true" ]; then
             REGISTRIES+=("index.docker.io/${IMAGE_NAME}")
@@ -611,16 +633,16 @@ jobs:
 
           for reg in "${REGISTRIES[@]}"; do
             for dig in "$IDX_118" "$D118_AMD64" "$D118_ARM64" "$IDX_123" "$D123_AMD64" "$D123_ARM64"; do
-              cosign sign --yes "${reg}@${dig}"
+              cosign_retry cosign sign --yes "${reg}@${dig}"
             done
-            cosign attest --yes --predicate .ci-in/arch-artifacts-11.8-amd64/sbom-11.8-amd64.spdx.json --type spdxjson "${reg}@${D118_AMD64}"
-            cosign attest --yes --predicate .ci-in/arch-artifacts-11.8-amd64/sbom-11.8-amd64.cdx.json --type cyclonedx "${reg}@${D118_AMD64}"
-            cosign attest --yes --predicate .ci-in/arch-artifacts-11.8-arm64/sbom-11.8-arm64.spdx.json --type spdxjson "${reg}@${D118_ARM64}"
-            cosign attest --yes --predicate .ci-in/arch-artifacts-11.8-arm64/sbom-11.8-arm64.cdx.json --type cyclonedx "${reg}@${D118_ARM64}"
-            cosign attest --yes --predicate .ci-in/arch-artifacts-12.3-amd64/sbom-12.3-amd64.spdx.json --type spdxjson "${reg}@${D123_AMD64}"
-            cosign attest --yes --predicate .ci-in/arch-artifacts-12.3-amd64/sbom-12.3-amd64.cdx.json --type cyclonedx "${reg}@${D123_AMD64}"
-            cosign attest --yes --predicate .ci-in/arch-artifacts-12.3-arm64/sbom-12.3-arm64.spdx.json --type spdxjson "${reg}@${D123_ARM64}"
-            cosign attest --yes --predicate .ci-in/arch-artifacts-12.3-arm64/sbom-12.3-arm64.cdx.json --type cyclonedx "${reg}@${D123_ARM64}"
+            cosign_retry cosign attest --yes --predicate .ci-in/arch-artifacts-11.8-amd64/sbom-11.8-amd64.spdx.json --type spdxjson "${reg}@${D118_AMD64}"
+            cosign_retry cosign attest --yes --predicate .ci-in/arch-artifacts-11.8-amd64/sbom-11.8-amd64.cdx.json --type cyclonedx "${reg}@${D118_AMD64}"
+            cosign_retry cosign attest --yes --predicate .ci-in/arch-artifacts-11.8-arm64/sbom-11.8-arm64.spdx.json --type spdxjson "${reg}@${D118_ARM64}"
+            cosign_retry cosign attest --yes --predicate .ci-in/arch-artifacts-11.8-arm64/sbom-11.8-arm64.cdx.json --type cyclonedx "${reg}@${D118_ARM64}"
+            cosign_retry cosign attest --yes --predicate .ci-in/arch-artifacts-12.3-amd64/sbom-12.3-amd64.spdx.json --type spdxjson "${reg}@${D123_AMD64}"
+            cosign_retry cosign attest --yes --predicate .ci-in/arch-artifacts-12.3-amd64/sbom-12.3-amd64.cdx.json --type cyclonedx "${reg}@${D123_AMD64}"
+            cosign_retry cosign attest --yes --predicate .ci-in/arch-artifacts-12.3-arm64/sbom-12.3-arm64.spdx.json --type spdxjson "${reg}@${D123_ARM64}"
+            cosign_retry cosign attest --yes --predicate .ci-in/arch-artifacts-12.3-arm64/sbom-12.3-arm64.cdx.json --type cyclonedx "${reg}@${D123_ARM64}"
           done
 
       - name: Attest SLSA Build L3 provenance — 11.8 (GHCR)
@@ -653,6 +675,56 @@ jobs:
           subject-digest: ${{ steps.index.outputs.idx_123 }}
           push-to-registry: true
 
+      - name: Verify Cosign OIDC signatures and promote public tags (GHCR + Docker Hub)
+        shell: bash
+        env:
+          V118: ${{ needs.resolve.outputs.v118 }}
+          V123: ${{ needs.resolve.outputs.v123 }}
+          BDATE: ${{ needs.resolve.outputs.build_date }}
+          IDX_118: ${{ steps.index.outputs.idx_118 }}
+          IDX_123: ${{ steps.index.outputs.idx_123 }}
+          HUB_ENABLED: ${{ steps.hub_auth.outputs.enabled }}
+        run: |
+          set -euo pipefail
+          cosign_retry() {
+            local _a
+            for _a in 1 2 3; do
+              "$@" && return 0
+              echo "cosign attempt ${_a} failed; retrying in 5s..." >&2
+              sleep 5
+            done
+            return 1
+          }
+          CERT_RE="^https://github\.com/${GITHUB_REPOSITORY}/\.github/workflows/daily\.yml@refs/heads/main$"
+          OIDC_ISSUER="https://token.actions.githubusercontent.com"
+
+          for d in "$IDX_118" "$IDX_123"; do
+            cosign_retry cosign verify --certificate-identity-regexp="${CERT_RE}" --certificate-oidc-issuer="${OIDC_ISSUER}" "ghcr.io/${IMAGE_NAME}@${d}" >/dev/null
+            if [ "$HUB_ENABLED" = "true" ]; then
+              cosign_retry cosign verify --certificate-identity-regexp="${CERT_RE}" --certificate-oidc-issuer="${OIDC_ISSUER}" "index.docker.io/${IMAGE_NAME}@${d}" >/dev/null
+            fi
+          done
+
+          for tag in "11.8" "latest-11.8" "${V118}" "${V118}-${BDATE}"; do
+            crane tag "ghcr.io/${IMAGE_NAME}@${IDX_118}" "${tag}"
+          done
+          for tag in "latest" "12.3" "latest-12.3" "${V123}" "${V123}-${BDATE}"; do
+            crane tag "ghcr.io/${IMAGE_NAME}@${IDX_123}" "${tag}"
+          done
+          test "$(crane digest "ghcr.io/${IMAGE_NAME}:latest")" = "${IDX_123}"
+
+          if [ "$HUB_ENABLED" = "true" ]; then
+            for tag in "11.8" "latest-11.8" "${V118}" "${V118}-${BDATE}"; do
+              crane tag "index.docker.io/${IMAGE_NAME}@${IDX_118}" "${tag}"
+            done
+            for tag in "latest" "12.3" "latest-12.3" "${V123}" "${V123}-${BDATE}"; do
+              crane tag "index.docker.io/${IMAGE_NAME}@${IDX_123}" "${tag}"
+            done
+            test "$(crane digest "index.docker.io/${IMAGE_NAME}:11.8")" = "${IDX_118}"
+            test "$(crane digest "index.docker.io/${IMAGE_NAME}:latest")" = "${IDX_123}"
+          fi
+          echo "==> Promoted verified MariaDB 11.8 & 12.3 tags on GHCR and Docker Hub."
+
       - name: Mirror identical signed digests to GitLab Container Registry
         shell: bash
         env:
@@ -683,6 +755,8 @@ jobs:
           D123_AMD64: ${{ steps.index.outputs.d123_amd64 }}
           D123_ARM64: ${{ steps.index.outputs.d123_arm64 }}
           HUB_ENABLED: ${{ steps.hub_auth.outputs.enabled }}
+          RESOLVED_GOSU_VERSION: ${{ needs.resolve.outputs.gosu_version }}
+          RESOLVED_GO_VERSION: ${{ needs.resolve.outputs.go_version }}
         run: |
           set -euo pipefail
           mkdir -p .rel
@@ -723,7 +797,7 @@ jobs:
           ### Verified Components
           - **MariaDB 11.8 LTS:** \`${V118}\` (\`amd64\`: ${S118_AMD} MB, \`arm64\`: ${S118_ARM} MB)
           - **MariaDB 12.3 LTS:** \`${V123}\` (\`amd64\`: ${S123_AMD} MB, \`arm64\`: ${S123_ARM} MB)
-          - **Step-down helper:** \`gosu ${{ needs.resolve.outputs.gosu_version }}\` compiled with Go \`${{ needs.resolve.outputs.go_version }}\`
+          - **Step-down helper:** \`gosu ${RESOLVED_GOSU_VERSION}\` compiled with Go \`${RESOLVED_GO_VERSION}\`
           - **Base OS:** Debian \`${DEBIAN_VER}\` (\`trixie-slim\`)
           - **Security gate:** 0 fixable findings of any severity (Trivy + Grype on SPDX SBOM), Dive efficiency >= 95%
 
@@ -772,6 +846,12 @@ jobs:
           IDX_118: ${{ steps.index.outputs.idx_118 }}
           IDX_123: ${{ steps.index.outputs.idx_123 }}
           HUB_ENABLED: ${{ steps.hub_auth.outputs.enabled }}
+          RESOLVED_BUILD_DATE_ISO: ${{ needs.resolve.outputs.build_date_iso }}
+          RESOLVED_BASE_DIGEST: ${{ needs.resolve.outputs.base_digest }}
+          RESOLVED_GO_VERSION: ${{ needs.resolve.outputs.go_version }}
+          RESOLVED_GOSU_VERSION: ${{ needs.resolve.outputs.gosu_version }}
+          RESOLVED_V118: ${{ needs.resolve.outputs.v118 }}
+          RESOLVED_V123: ${{ needs.resolve.outputs.v123 }}
         run: |
           set -euo pipefail
           DEBIAN_VER="$(jq -r '.debian_version' .ci-in/arch-artifacts-12.3-amd64/arch-meta-12.3-amd64.json)"
@@ -788,13 +868,13 @@ jobs:
           fi
 
           jq -n \
-            --arg last_updated "${{ needs.resolve.outputs.build_date_iso }}" \
+            --arg last_updated "${RESOLVED_BUILD_DATE_ISO}" \
             --arg debian_version "${DEBIAN_VER}" \
-            --arg base_digest "${{ needs.resolve.outputs.base_digest }}" \
-            --arg go_version "${{ needs.resolve.outputs.go_version }}" \
-            --arg gosu_version "${{ needs.resolve.outputs.gosu_version }}" \
-            --arg v118 "${{ needs.resolve.outputs.v118 }}" \
-            --arg v123 "${{ needs.resolve.outputs.v123 }}" \
+            --arg base_digest "${RESOLVED_BASE_DIGEST}" \
+            --arg go_version "${RESOLVED_GO_VERSION}" \
+            --arg gosu_version "${RESOLVED_GOSU_VERSION}" \
+            --arg v118 "${RESOLVED_V118}" \
+            --arg v123 "${RESOLVED_V123}" \
             --arg hub_118 "${HUB_118}" \
             --arg hub_123 "${HUB_123}" \
             --arg ghcr_118 "ghcr.io/${IMAGE_NAME}@${IDX_118}" \

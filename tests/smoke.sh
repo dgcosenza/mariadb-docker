@@ -82,7 +82,7 @@ if [[ "${VER_OUT}" != "${MARIADB_MAJOR}."* ]]; then
 fi
 
 echo "Verifying user connection, initdb.d script, and CRUD operations..."
-docker exec "${CONTAINER_NAME}" mariadb -u"${USER}" -p"${USER_PASSWORD}" "${DATABASE}" -Nse "SELECT note FROM init_marker WHERE id=1;" | grep -qx "initialized"
+docker exec "${CONTAINER_NAME}" mariadb -u"${USER}" -p"${USER_PASSWORD}" "${DATABASE}" -Nse "SELECT note FROM init_marker WHERE id=1;" | grep -x "initialized" >/dev/null
 echo "OK: User connection and /docker-entrypoint-initdb.d script verified"
 
 docker exec "${CONTAINER_NAME}" mariadb -uroot -p"${ROOT_PASSWORD}" -e "
@@ -91,7 +91,7 @@ docker exec "${CONTAINER_NAME}" mariadb -uroot -p"${ROOT_PASSWORD}" -e "
     CREATE TABLE items (id INT PRIMARY KEY, val VARCHAR(64));
     INSERT INTO items VALUES (1, 'ok');
     SELECT val FROM items WHERE id=1;
-" | grep -qx "ok"
+" | grep -x "ok" >/dev/null
 echo "OK: Database and table CRUD operations verified"
 
 echo "Verifying mariadb-backup binary..."
