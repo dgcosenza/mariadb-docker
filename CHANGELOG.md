@@ -13,12 +13,11 @@ Maintained by **Daniel G. Cosenza from FNX Labs**.
 ## [2026-12-13]
 
 ### Automated Daily Build
-- MariaDB 11.8 rebuilt at `11.8.10` on Debian `13.8` (multi-arch `amd64`/`arm64`, `dgcosenza/mariadb@sha256:89b4454fd460054d006e8705bac178d187dc05b8f716746de8131d531ecbd757`)
-- MariaDB 12.3 rebuilt at `12.3.4` on Debian `13.8` (multi-arch `amd64`/`arm64`, `dgcosenza/mariadb@sha256:f4782a92d52dbf1f0466f805fd87048915fd1e297e4fc2d1e0b30380fb20071f`)
+- MariaDB 11.8 rebuilt at `11.8.10` on Debian `13.8` (multi-arch `amd64`/`arm64`, `dgcosenza/mariadb@sha256:4b3ff846e2079fe5f0390cc5eac8abc31c724524028f4e0af8ffc569704c737b`)
+- MariaDB 12.3 rebuilt at `12.3.4` on Debian `13.8` (multi-arch `amd64`/`arm64`, `dgcosenza/mariadb@sha256:e2959d621d9c805c9b099b7b920d75d465d6bf8a5d99c65c1fac956c5e8f3ccf`)
 
 ### Security
 - Trivy and Grype (SPDX SBOM) gates verified: **0 fixable vulnerabilities of any severity** across `linux/amd64` and `linux/arm64`; Cosign OIDC signed with SLSA Build L3 provenance.
-
 ---
 
 ## [2026-12-12]
