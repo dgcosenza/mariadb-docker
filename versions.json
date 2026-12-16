@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-14",
+  "last_updated": "2026-12-16",
   "debian_version": "13.8",
   "base_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
   "go_version": "1.27.5",
@@ -13,8 +13,8 @@
   "tracks": {
     "11.8": {
       "version": "11.8.10",
-      "digest": "dgcosenza/mariadb@sha256:3ef68cd4c7f13f11ee9596a9a030e83bc123f762514696a88c20d6a7bd01d596",
-      "ghcr_digest": "ghcr.io/dgcosenza/mariadb@sha256:3ef68cd4c7f13f11ee9596a9a030e83bc123f762514696a88c20d6a7bd01d596",
+      "digest": "dgcosenza/mariadb@sha256:bdb0da1ba9e753d312509ff4d3b756f5952ec769c1e2f1bc7af27eb7be634821",
+      "ghcr_digest": "ghcr.io/dgcosenza/mariadb@sha256:bdb0da1ba9e753d312509ff4d3b756f5952ec769c1e2f1bc7af27eb7be634821",
       "sizes_mb": {
         "amd64": "128.5",
         "arm64": "450.9"
@@ -37,13 +37,14 @@
         "CVE-2026-78408",
         "CVE-2026-78409",
         "CVE-2026-78410",
+        "CVE-2026-91094",
         "CVE-2026-9538"
       ]
     },
     "12.3": {
       "version": "12.3.4",
-      "digest": "dgcosenza/mariadb@sha256:c0ceb1e702bf79444324d2ea3f0dc1bb63946a52650d20bb22331b76bec3dfe6",
-      "ghcr_digest": "ghcr.io/dgcosenza/mariadb@sha256:c0ceb1e702bf79444324d2ea3f0dc1bb63946a52650d20bb22331b76bec3dfe6",
+      "digest": "dgcosenza/mariadb@sha256:0d7be64d75d8e8f966107eb5f45b5f586b8e73dac9c323c1b5157501ccd131fc",
+      "ghcr_digest": "ghcr.io/dgcosenza/mariadb@sha256:0d7be64d75d8e8f966107eb5f45b5f586b8e73dac9c323c1b5157501ccd131fc",
       "sizes_mb": {
         "amd64": "129.9",
         "arm64": "455.7"
@@ -66,6 +67,7 @@
         "CVE-2026-78408",
         "CVE-2026-78409",
         "CVE-2026-78410",
+        "CVE-2026-91094",
         "CVE-2026-9538"
       ]
     }
