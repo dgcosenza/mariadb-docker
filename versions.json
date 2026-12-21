@@ -1,7 +1,7 @@
 {
-  "last_updated": "2026-12-20",
+  "last_updated": "2026-12-21",
   "debian_version": "13.8",
-  "base_digest": "sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747",
+  "base_digest": "sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979",
   "go_version": "1.27.5",
   "gosu_version": "1.20",
   "architectures": [
@@ -13,8 +13,8 @@
   "tracks": {
     "11.8": {
       "version": "11.8.10",
-      "digest": "dgcosenza/mariadb@sha256:bc27945cd1b523baf1a3d121db2ceead8e762c60af09280bfc573996b2228562",
-      "ghcr_digest": "ghcr.io/dgcosenza/mariadb@sha256:bc27945cd1b523baf1a3d121db2ceead8e762c60af09280bfc573996b2228562",
+      "digest": "dgcosenza/mariadb@sha256:18f82065aa575f7f9008465164c360c4e514e99ec7176765fe0eef143f3117b9",
+      "ghcr_digest": "ghcr.io/dgcosenza/mariadb@sha256:18f82065aa575f7f9008465164c360c4e514e99ec7176765fe0eef143f3117b9",
       "sizes_mb": {
         "amd64": "128.5",
         "arm64": "450.9"
@@ -47,8 +47,8 @@
     },
     "12.3": {
       "version": "12.3.4",
-      "digest": "dgcosenza/mariadb@sha256:c03280ff9a89f54b4a8aa512f6eb67d74198f2826340663292c7cb6bb43e283b",
-      "ghcr_digest": "ghcr.io/dgcosenza/mariadb@sha256:c03280ff9a89f54b4a8aa512f6eb67d74198f2826340663292c7cb6bb43e283b",
+      "digest": "dgcosenza/mariadb@sha256:82805c2bc8dd2951925120cdf1d80d525f89d6a5595514c6a8238ad3bca97bf9",
+      "ghcr_digest": "ghcr.io/dgcosenza/mariadb@sha256:82805c2bc8dd2951925120cdf1d80d525f89d6a5595514c6a8238ad3bca97bf9",
       "sizes_mb": {
         "amd64": "129.9",
         "arm64": "455.7"

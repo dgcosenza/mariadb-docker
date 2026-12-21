@@ -44,7 +44,7 @@ Hardened, multi-arch, rootless **MariaDB 11.8 LTS** and **MariaDB 12.3 LTS** con
 ## Current Versions
 
 <!-- versions:start -->
-_Last verified build: **2026-12-20** (UTC) — multi-arch (`linux/amd64`, `linux/arm64`), Cosign OIDC signed, SPDX & CycloneDX SBOM attested, SLSA Build L3 provenance._
+_Last verified build: **2026-12-21** (UTC) — multi-arch (`linux/amd64`, `linux/arm64`), Cosign OIDC signed, SPDX & CycloneDX SBOM attested, SLSA Build L3 provenance._
 
 | Track | Upstream Version | Base OS | Step-down Helper | Uncompressed Size | Fixable findings of any severity (Trivy + Grype SBOM) |
 | --- | --- | --- | --- | --- | --- |
@@ -52,8 +52,8 @@ _Last verified build: **2026-12-20** (UTC) — multi-arch (`linux/amd64`, `linux
 | `12.3` (LTS) | `12.3.4` | Debian `13.8` | `gosu 1.20` (Go `1.27.5`) | `amd64: 129.9 MB, arm64: 455.7 MB` | **0** (21 unfixed) |
 
 **Published multi-arch digests (identical on Docker Hub, GHCR & GitLab):**
-- **MariaDB `11.8` (`11.8.10`):** `dgcosenza/mariadb@sha256:bc27945cd1b523baf1a3d121db2ceead8e762c60af09280bfc573996b2228562` / `ghcr.io/dgcosenza/mariadb@sha256:bc27945cd1b523baf1a3d121db2ceead8e762c60af09280bfc573996b2228562` / `registry.gitlab.com/dgcosenza/containers/mariadb@sha256:bc27945cd1b523baf1a3d121db2ceead8e762c60af09280bfc573996b2228562`
-- **MariaDB `12.3` (`12.3.4`):** `dgcosenza/mariadb@sha256:c03280ff9a89f54b4a8aa512f6eb67d74198f2826340663292c7cb6bb43e283b` / `ghcr.io/dgcosenza/mariadb@sha256:c03280ff9a89f54b4a8aa512f6eb67d74198f2826340663292c7cb6bb43e283b` / `registry.gitlab.com/dgcosenza/containers/mariadb@sha256:c03280ff9a89f54b4a8aa512f6eb67d74198f2826340663292c7cb6bb43e283b`
+- **MariaDB `11.8` (`11.8.10`):** `dgcosenza/mariadb@sha256:18f82065aa575f7f9008465164c360c4e514e99ec7176765fe0eef143f3117b9` / `ghcr.io/dgcosenza/mariadb@sha256:18f82065aa575f7f9008465164c360c4e514e99ec7176765fe0eef143f3117b9` / `registry.gitlab.com/dgcosenza/containers/mariadb@sha256:18f82065aa575f7f9008465164c360c4e514e99ec7176765fe0eef143f3117b9`
+- **MariaDB `12.3` (`12.3.4`):** `dgcosenza/mariadb@sha256:82805c2bc8dd2951925120cdf1d80d525f89d6a5595514c6a8238ad3bca97bf9` / `ghcr.io/dgcosenza/mariadb@sha256:82805c2bc8dd2951925120cdf1d80d525f89d6a5595514c6a8238ad3bca97bf9` / `registry.gitlab.com/dgcosenza/containers/mariadb@sha256:82805c2bc8dd2951925120cdf1d80d525f89d6a5595514c6a8238ad3bca97bf9`
 <!-- versions:end -->
 
 ---
