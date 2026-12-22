@@ -2,11 +2,24 @@ name: Daily MariaDB image
 
 on:
   schedule:
-    # Daily rebuild at 04:32 UTC
-    - cron: '32 4 * * *'
+    # Daily rebuild at 20:13 UTC
+    - cron: '13 20 * * *'
   push:
     branches:
       - main
+    paths-ignore:
+      - 'README.md'
+      - 'SECURITY.md'
+      - 'RETENTION.md'
+      - 'LICENSE'
+      - 'CHANGELOG.md'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/workflows/gitleaks.yml'
+      - '.github/workflows/public-check.yml'
+      - '.github/workflows/scorecard.yml'
+      - '.github/workflows/static-security.yml'
+      - '.github/workflows/retention.yml'
   pull_request:
     branches:
       - main
@@ -225,6 +238,9 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          driver-opts: |
+            image=mirror.gcr.io/moby/buildkit:buildx-stable-1
 
       - name: Select resolved MariaDB version for ${{ matrix.major }}
         id: ver
@@ -512,6 +528,9 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          driver-opts: |
+            image=mirror.gcr.io/moby/buildkit:buildx-stable-1
 
       - name: Install verified crane
         shell: bash
@@ -565,34 +584,49 @@ jobs:
           HUB_ENABLED: ${{ steps.hub_auth.outputs.enabled }}
         run: |
           set -euo pipefail
+          registry_retry() {
+            local _a _delay
+            for _a in 1 2 3 4; do
+              "$@" && return 0
+              case "$_a" in
+                1) _delay=15 ;;
+                2) _delay=45 ;;
+                3) _delay=90 ;;
+                *) return 1 ;;
+              esac
+              echo "registry op attempt ${_a} failed; retrying in ${_delay}s..." >&2
+              sleep "$_delay"
+            done
+            return 1
+          }
           SHA_SHORT="${GITHUB_SHA::7}"
 
           # MariaDB 11.8 LTS (stage by commit tag only)
           D118_AMD64="$(jq -r '.digest' .ci-in/arch-artifacts-11.8-amd64/arch-meta-11.8-amd64.json)"
           D118_ARM64="$(jq -r '.digest' .ci-in/arch-artifacts-11.8-arm64/arch-meta-11.8-arm64.json)"
-          docker buildx imagetools create \
+          registry_retry docker buildx imagetools create \
             -t "ghcr.io/${IMAGE_NAME}:11.8-sha-${SHA_SHORT}" \
             "ghcr.io/${IMAGE_NAME}@${D118_AMD64}" \
             "ghcr.io/${IMAGE_NAME}@${D118_ARM64}"
-          IDX_118="$(crane digest "ghcr.io/${IMAGE_NAME}:11.8-sha-${SHA_SHORT}")"
+          IDX_118="$(registry_retry crane digest "ghcr.io/${IMAGE_NAME}:11.8-sha-${SHA_SHORT}")"
 
           # MariaDB 12.3 LTS (stage by commit tags only)
           D123_AMD64="$(jq -r '.digest' .ci-in/arch-artifacts-12.3-amd64/arch-meta-12.3-amd64.json)"
           D123_ARM64="$(jq -r '.digest' .ci-in/arch-artifacts-12.3-arm64/arch-meta-12.3-arm64.json)"
-          docker buildx imagetools create \
+          registry_retry docker buildx imagetools create \
             -t "ghcr.io/${IMAGE_NAME}:12.3-sha-${SHA_SHORT}" \
             -t "ghcr.io/${IMAGE_NAME}:sha-${SHA_SHORT}" \
             "ghcr.io/${IMAGE_NAME}@${D123_AMD64}" \
             "ghcr.io/${IMAGE_NAME}@${D123_ARM64}"
-          IDX_123="$(crane digest "ghcr.io/${IMAGE_NAME}:12.3-sha-${SHA_SHORT}")"
+          IDX_123="$(registry_retry crane digest "ghcr.io/${IMAGE_NAME}:12.3-sha-${SHA_SHORT}")"
 
           if [ "$HUB_ENABLED" = "true" ]; then
-            crane copy "ghcr.io/${IMAGE_NAME}@${IDX_118}" "index.docker.io/${IMAGE_NAME}:11.8-sha-${SHA_SHORT}"
-            test "$(crane digest "index.docker.io/${IMAGE_NAME}:11.8-sha-${SHA_SHORT}")" = "${IDX_118}"
+            registry_retry crane copy "ghcr.io/${IMAGE_NAME}@${IDX_118}" "index.docker.io/${IMAGE_NAME}:11.8-sha-${SHA_SHORT}"
+            test "$(registry_retry crane digest "index.docker.io/${IMAGE_NAME}:11.8-sha-${SHA_SHORT}")" = "${IDX_118}"
 
-            crane copy "ghcr.io/${IMAGE_NAME}@${IDX_123}" "index.docker.io/${IMAGE_NAME}:12.3-sha-${SHA_SHORT}"
-            crane tag "index.docker.io/${IMAGE_NAME}@${IDX_123}" "sha-${SHA_SHORT}"
-            test "$(crane digest "index.docker.io/${IMAGE_NAME}:12.3-sha-${SHA_SHORT}")" = "${IDX_123}"
+            registry_retry crane copy "ghcr.io/${IMAGE_NAME}@${IDX_123}" "index.docker.io/${IMAGE_NAME}:12.3-sha-${SHA_SHORT}"
+            registry_retry crane tag "index.docker.io/${IMAGE_NAME}@${IDX_123}" "sha-${SHA_SHORT}"
+            test "$(registry_retry crane digest "index.docker.io/${IMAGE_NAME}:12.3-sha-${SHA_SHORT}")" = "${IDX_123}"
           fi
 
           {
@@ -618,11 +652,17 @@ jobs:
         run: |
           set -euo pipefail
           cosign_retry() {
-            local _a
-            for _a in 1 2 3; do
+            local _a _delay
+            for _a in 1 2 3 4; do
               "$@" && return 0
-              echo "cosign attempt ${_a} failed; retrying in 5s..." >&2
-              sleep 5
+              case "$_a" in
+                1) _delay=15 ;;
+                2) _delay=45 ;;
+                3) _delay=90 ;;
+                *) return 1 ;;
+              esac
+              echo "cosign attempt ${_a} failed; retrying in ${_delay}s..." >&2
+              sleep "$_delay"
             done
             return 1
           }
@@ -686,12 +726,33 @@ jobs:
           HUB_ENABLED: ${{ steps.hub_auth.outputs.enabled }}
         run: |
           set -euo pipefail
-          cosign_retry() {
-            local _a
-            for _a in 1 2 3; do
+          registry_retry() {
+            local _a _delay
+            for _a in 1 2 3 4; do
               "$@" && return 0
-              echo "cosign attempt ${_a} failed; retrying in 5s..." >&2
-              sleep 5
+              case "$_a" in
+                1) _delay=15 ;;
+                2) _delay=45 ;;
+                3) _delay=90 ;;
+                *) return 1 ;;
+              esac
+              echo "registry op attempt ${_a} failed; retrying in ${_delay}s..." >&2
+              sleep "$_delay"
+            done
+            return 1
+          }
+          cosign_retry() {
+            local _a _delay
+            for _a in 1 2 3 4; do
+              "$@" && return 0
+              case "$_a" in
+                1) _delay=15 ;;
+                2) _delay=45 ;;
+                3) _delay=90 ;;
+                *) return 1 ;;
+              esac
+              echo "cosign attempt ${_a} failed; retrying in ${_delay}s..." >&2
+              sleep "$_delay"
             done
             return 1
           }
@@ -706,22 +767,22 @@ jobs:
           done
 
           for tag in "11.8" "latest-11.8" "${V118}" "${V118}-${BDATE}"; do
-            crane tag "ghcr.io/${IMAGE_NAME}@${IDX_118}" "${tag}"
+            registry_retry crane tag "ghcr.io/${IMAGE_NAME}@${IDX_118}" "${tag}"
           done
           for tag in "latest" "12.3" "latest-12.3" "${V123}" "${V123}-${BDATE}"; do
-            crane tag "ghcr.io/${IMAGE_NAME}@${IDX_123}" "${tag}"
+            registry_retry crane tag "ghcr.io/${IMAGE_NAME}@${IDX_123}" "${tag}"
           done
-          test "$(crane digest "ghcr.io/${IMAGE_NAME}:latest")" = "${IDX_123}"
+          test "$(registry_retry crane digest "ghcr.io/${IMAGE_NAME}:latest")" = "${IDX_123}"
 
           if [ "$HUB_ENABLED" = "true" ]; then
             for tag in "11.8" "latest-11.8" "${V118}" "${V118}-${BDATE}"; do
-              crane tag "index.docker.io/${IMAGE_NAME}@${IDX_118}" "${tag}"
+              registry_retry crane tag "index.docker.io/${IMAGE_NAME}@${IDX_118}" "${tag}"
             done
             for tag in "latest" "12.3" "latest-12.3" "${V123}" "${V123}-${BDATE}"; do
-              crane tag "index.docker.io/${IMAGE_NAME}@${IDX_123}" "${tag}"
+              registry_retry crane tag "index.docker.io/${IMAGE_NAME}@${IDX_123}" "${tag}"
             done
-            test "$(crane digest "index.docker.io/${IMAGE_NAME}:11.8")" = "${IDX_118}"
-            test "$(crane digest "index.docker.io/${IMAGE_NAME}:latest")" = "${IDX_123}"
+            test "$(registry_retry crane digest "index.docker.io/${IMAGE_NAME}:11.8")" = "${IDX_118}"
+            test "$(registry_retry crane digest "index.docker.io/${IMAGE_NAME}:latest")" = "${IDX_123}"
           fi
           echo "==> Promoted verified MariaDB 11.8 & 12.3 tags on GHCR and Docker Hub."
 
