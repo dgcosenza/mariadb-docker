@@ -13,8 +13,8 @@
   "tracks": {
     "11.8": {
       "version": "11.8.10",
-      "digest": "dgcosenza/mariadb@sha256:1606814928a5472602a80a77d07850eed2efcfaabc2804f356ec15ccefd621f4",
-      "ghcr_digest": "ghcr.io/dgcosenza/mariadb@sha256:1606814928a5472602a80a77d07850eed2efcfaabc2804f356ec15ccefd621f4",
+      "digest": "dgcosenza/mariadb@sha256:2f8d0bcebbddbedd303013e1589d5d77ad429390423b1e2a5992f0c06af9672d",
+      "ghcr_digest": "ghcr.io/dgcosenza/mariadb@sha256:2f8d0bcebbddbedd303013e1589d5d77ad429390423b1e2a5992f0c06af9672d",
       "sizes_mb": {
         "amd64": "128.5",
         "arm64": "450.9"
@@ -50,8 +50,8 @@
     },
     "12.3": {
       "version": "12.3.4",
-      "digest": "dgcosenza/mariadb@sha256:c69df6a692ebb15d0c64bb88cdfef96877a1286953ff9ea2fa536e02db78947b",
-      "ghcr_digest": "ghcr.io/dgcosenza/mariadb@sha256:c69df6a692ebb15d0c64bb88cdfef96877a1286953ff9ea2fa536e02db78947b",
+      "digest": "dgcosenza/mariadb@sha256:278b0136232d093acc727cc37da0f2dd9ad781f0bb91c1850a5265ee2164f179",
+      "ghcr_digest": "ghcr.io/dgcosenza/mariadb@sha256:278b0136232d093acc727cc37da0f2dd9ad781f0bb91c1850a5265ee2164f179",
       "sizes_mb": {
         "amd64": "129.9",
         "arm64": "455.7"
