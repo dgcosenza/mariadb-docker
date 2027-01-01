@@ -1,1 +1,1 @@
-Hardened MariaDB 11.8 & 12.3 LTS on Debian 13 (trixie) with daily CVE-gated builds.
+MariaDB 11.8 & 12.3 LTS open-source relational SQL database on hardened Debian 13, 0 fixable CVEs.
