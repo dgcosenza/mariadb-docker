@@ -1,4 +1,4 @@
-# MariaDB on Debian 13 (trixie) — Hardened Container Image
+# MariaDB on Debian 13 (trixie) - Hardened Container Image
 
 [![Daily CI](https://github.com/dgcosenza/mariadb-docker/actions/workflows/daily.yml/badge.svg)](https://github.com/dgcosenza/mariadb-docker/actions/workflows/daily.yml)
 [![OpenSSF Scorecard Workflow](https://github.com/dgcosenza/mariadb-docker/actions/workflows/scorecard.yml/badge.svg)](https://github.com/dgcosenza/mariadb-docker/actions/workflows/scorecard.yml)
@@ -31,6 +31,8 @@
 [![FNX Labs Catalog](https://img.shields.io/badge/catalog-FNX%20Labs-0b1020?logo=githubpages&logoColor=white)](https://dgcosenza.github.io/)
 [![Retention Policy](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fretention.json)](https://dgcosenza.github.io/#retention-policy)
 
+> **What it is for (Databases & Caches):** Open-source relational SQL database server (MariaDB 11.8 and 12.3 LTS) compatible with MySQL workloads for web apps, CMS platforms, and transactional services.
+
 Hardened, multi-arch, rootless **MariaDB 11.8 LTS** and **MariaDB 12.3 LTS** container images on **Debian 13 (`trixie-slim`)**, installing server packages from the official GPG-verified MariaDB Debian 13 APT repository and rebuilding `gosu` from source with the latest patched Go toolchain, maintained by **Daniel G. Cosenza from FNX Labs**.
 
 - **Docker Hub:** [`dgcosenza/mariadb`](https://hub.docker.com/r/dgcosenza/mariadb)
@@ -44,7 +46,7 @@ Hardened, multi-arch, rootless **MariaDB 11.8 LTS** and **MariaDB 12.3 LTS** con
 ## Current Versions
 
 <!-- versions:start -->
-_Last verified build: **2027-01-01** (UTC) — multi-arch (`linux/amd64`, `linux/arm64`), Cosign OIDC signed, SPDX & CycloneDX SBOM attested, SLSA Build L3 provenance._
+_Last verified build: **2027-01-01** (UTC) - multi-arch (`linux/amd64`, `linux/arm64`), Cosign OIDC signed, SPDX & CycloneDX SBOM attested, SLSA Build L3 provenance._
 
 | Track | Upstream Version | Base OS | Step-down Helper | Uncompressed Size | Fixable findings of any severity (Trivy + Grype SBOM) |
 | --- | --- | --- | --- | --- | --- |
@@ -69,7 +71,7 @@ Identical multi-arch OCI digests are published to **Docker Hub** (`dgcosenza/mar
 | `12.3.x-<YYYYMMDD>`, `12.3-sha-<short>`, `sha-<short>` | MariaDB 12.3 LTS | **Immutable** | Date- and commit-pinned daily 12.3 LTS builds |
 | `latest`, `12.3`, `latest-12.3`, `12.3.x` | MariaDB 12.3 LTS | Moving | Latest verified daily 12.3 LTS build |
 
-**Retention policy:** Floating/series tags (`latest`, version series) and GitHub Releases are kept indefinitely; current + 2 prior upstream versions are protected; daily `*-YYYYMMDD` snapshots are retained for **30 days** (min 14) and `sha-*` tags for **14 days** (min 7), pruned weekly on Sundays — see the [FNX Labs Retention & Cleanup Policy](https://dgcosenza.github.io/#retention-policy).
+**Retention policy:** Floating/series tags (`latest`, version series) and GitHub Releases are kept indefinitely; current + 2 prior upstream versions are protected; daily `*-YYYYMMDD` snapshots are retained for **30 days** (min 14) and `sha-*` tags for **14 days** (min 7), pruned weekly on Sundays - see the [FNX Labs Retention & Cleanup Policy](https://dgcosenza.github.io/#retention-policy).
 
 **Production pinning:** Always pin an explicit series tag and immutable digest (`@sha256:...`) matching your on-disk database series:
 
@@ -298,8 +300,8 @@ docker buildx build --platform linux/amd64 --load \
 
 This repository follows a clear packaging-vs-upstream license split:
 
-- **Container packaging, CI workflows, and documentation (`packaging: MIT`):** Licensed under the [MIT License](https://github.com/dgcosenza/mariadb-docker/blob/main/LICENSE) — copyright **Daniel G. Cosenza from FNX Labs**.
-- **Bundled upstream software — MariaDB Server & upstream entrypoint/healthcheck scripts (`upstream: GPL-2.0-only`):** Copyright MariaDB Foundation and contributors — licensed under the [GNU General Public License v2.0](https://github.com/MariaDB/server/blob/main/COPYING).
+- **Container packaging, CI workflows, and documentation (`packaging: MIT`):** Licensed under the [MIT License](https://github.com/dgcosenza/mariadb-docker/blob/main/LICENSE) - copyright **Daniel G. Cosenza from FNX Labs**.
+- **Bundled upstream software - MariaDB Server & upstream entrypoint/healthcheck scripts (`upstream: GPL-2.0-only`):** Copyright MariaDB Foundation and contributors - licensed under the [GNU General Public License v2.0](https://github.com/MariaDB/server/blob/main/COPYING).
 
 Full third-party notices are maintained in [`THIRD-PARTY-NOTICES.md`](https://github.com/dgcosenza/mariadb-docker/blob/main/THIRD-PARTY-NOTICES.md). Release history is maintained in [`CHANGELOG.md`](https://github.com/dgcosenza/mariadb-docker/blob/main/CHANGELOG.md).
 
